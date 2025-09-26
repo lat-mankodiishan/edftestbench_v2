@@ -23,8 +23,22 @@ class MeasurementFrame:
     load:            float   # Load
     baro_t:          float
     baro_p:          float
+    airspeed_1:        float
+    airspeed_temp_1:   float
+    raw_press_diff_1:  float
+    airspeed_2: float
+    airspeed_temp_2: float
+    raw_press_diff_2:float
+    lat: float
+    lon: float
+    alt: float
+    alt_h: float
+    vx: float 
+    vy: float 
+    vz: float
+    hdg: float
     #throttle:        float
-    _FORMAT: ClassVar[str] = "<16f"  # little-endian, 14 floats = 56 bytes
+    _FORMAT: ClassVar[str] = "<30f"  # little-endian, 14 floats = 56 bytes
 
     # Combined thrust property for compatibility with existing GUI code
     @property

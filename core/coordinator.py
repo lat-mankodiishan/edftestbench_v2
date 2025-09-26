@@ -127,7 +127,7 @@ class AppCoordinator:
     def select_motor(self, idx: int):
         if self.motor and 1 <= idx <= 8:
             self._sel_motor = idx
-            self.send_pwm_pct(0)
+            #self.send_pwm_pct(0)
         else:
             print(f"Motor control unavailable - cannot select motor {idx}")
 

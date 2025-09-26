@@ -97,9 +97,33 @@ class MainWindow:
                                    width=330)
 
                     # Throttle slider
-                    dpg.add_slider_int(tag="thr_slider", label="Throttle (%)",
-                                       min_value=0, max_value=100, width=330,
-                                       callback=lambda s,a,u: self._cache_pct(a))
+                    # dpg.add_slider_int(tag="thr_slider", label="Throttle (%)",
+                    #                    min_value=0, max_value=100, width=330,
+                    #                    callback=lambda s,a,u: self._cache_pct(a))
+                    # dpg.add_slider_float(tag="thr_slider", label="Throttle (%)",
+                    # min_value=0.0, max_value=100.0, format="%.1f%%", width=330,
+                    # callback=lambda s,a,u: self._cache_pct(a))
+
+                    #with dpg.window(label="Throttle Control"):
+                    # Slider
+                    # dpg.add_slider_float(
+                    #     tag="thr_slider",
+                    #     label="Throttle (%)",
+                    #     min_value=0.0,
+                    #     max_value=100.0,
+                    #     format="%.1f%%",
+                    #     width=330,
+                    #     callback=self.sync_slider_and_input,
+                    #     user_data="thr_input"  # tag of the input
+                    # )
+                    # Input box for exact value
+                    dpg.add_input_float(
+                        tag="thr_slider", label="Throttle (%)",
+                    min_value=0.0, max_value=100.0, format="%.1f%%", width=330,
+                    callback=lambda s,a,u: self._cache_pct(a)
+                    )
+
+
                     with dpg.group(horizontal=True):
                         dpg.add_input_int(tag="duration_box", label="Duration (ms)",
                                           default_value=500, width=200, min_value=100, step=100)
@@ -127,6 +151,7 @@ class MainWindow:
                     dpg.add_button(label="Disarm", callback=self._on_disarm, width=330)
                     # Melody Control - Add this new button
                     #dpg.add_button(label="🎵 Play Happy Birthday", callback=self._on_play_melody, width=330)
+                    dpg.add_button(label = "Custom Test", callback=self._run_test_custom,width=330)
                     dpg.add_button(label="STOP", tag ="stop_button",callback=self._on_stop,width=330)
                     dpg.add_separator()
 
@@ -156,7 +181,22 @@ class MainWindow:
                         ("load_text",        "Load: 0.00 kg"),
                         ("baro_t_text", "Baro Temp: 0.00 C"),
                         ("baro_p_text", "baro Pressure: 0 hPa"),
-                        ("throttle_text",    "Throttle: 0%")
+                        ("throttle_text",    "Throttle: 0%"),
+                        ("Airspeed_1", "Airspeed: 0 m/s"),
+                        ("Airspeed Temp_1", "Airspeed Temperature: 0 C"),
+                        ("Differential Pressure_1", "Differential Pressure: 0hPa"),
+                        ("Airspeed_2", "Airspeed: 0 m/s"),
+                        ("Airspeed Temp_2", "Airspeed Temperature: 0 C"),
+                        ("Differential Pressure_2", "Differential Pressure: 0hPa"),
+                        ("lat","Latitude: 0 degE7"),
+                        ("lon","Longitude: 0 degE7"),
+                        ("alt","Altitude: 0mm"),
+                        ("alt_h","Relative altitude wrt home: 0mm"),
+                        ("vx","vx: cm/s"),
+                        ("vy","vy: cm/s"),
+                        ("vz","vz: cms/s"),
+                        ("hdg","Heading: cdeg")
+                    
                     ]:
                         dpg.add_text(tag=tag, default_value=text)
                     
@@ -480,6 +520,11 @@ class MainWindow:
             self.coord.select_motor(user_data)
         dpg.set_value("thr_slider", 0)
 
+    def sync_slider_and_input(self,sender, app_data, user_data):
+        dpg.set_value(user_data, app_data)  # user_data is the tag of the other widget
+        self._cache_pct(app_data)
+
+
     def _cache_pct(self, pct: int):
         self._pending_pct = pct
         if self.coord and self.coord._cont_evt.is_set():
@@ -520,9 +565,9 @@ class MainWindow:
         Apply the pattern: 20% for 5s, 30% for 10s, 20% for 5s
         """
         pattern = [
-            (20, 5.0),   # (percent, seconds)
-            (30, 10.0),
-            (20, 5.0),
+            (20, 3.0),   # (percent, seconds)
+            (30, 5.0),
+            (20, 3.0),
         ]
         for pct, dur in pattern:
             self._pending_pct = pct
@@ -533,6 +578,48 @@ class MainWindow:
         if self.coord and self.coord.motor:
             self._pending_pct = 0
             self.coord.send_pwm_pct(0)
+
+    def _run_test_custom(self):
+        """
+        Apply the pattern: 20% for 300s, 0% for 60s, 25% for 300s, 0% for 60 sec .....
+        """
+        # pattern = [
+        #     (20, 30.0),   # (percent, seconds)
+        #     (0, 6.0),            (25, 30.0),
+        #     (0, 6.0),            (30, 30.0),
+        #     (0, 6.0),            (35, 30.0),
+        # ]
+        
+        pattern = [
+           (20,15),
+           (0,3), (25,15),
+           (0,3), (30,15),
+        #    (0,3), (35,15),
+        #    (0,3), (40,15),
+        #    (0,3), (45,15),
+        #    (0,3), (50,15),
+        #    (0,3), (55,15),
+        #    (0,3), (60,15),
+        #    (0,3), (65,15),
+        #    (0,3), (70,15),
+        #    (0,3), (75,15),
+        #    (0,3), (80,15),
+        #    (0,3), (85,15),
+        #    (0,3),(90,15),
+        #    (0,3),(95,15),
+        #    (0,3),(100,15),
+           (0,30)]
+
+        # pattern = [(20,10),(30,10),(0,10),(20,10)]
+        for pct, dur in pattern:
+            self._pending_pct = pct
+            if self.coord and self.coord.motor:
+                self.coord.send_pwm_pct(pct)
+            time.sleep(dur)
+        # Optional: Return throttle to zero after pattern
+        # if self.coord and self.coord.motor:
+        #     self._pending_pct = 0
+        #     self.coord.send_pwm_pct(0)
 
     def _on_record(self):
         dpg.show_item("log_popup")
@@ -612,7 +699,20 @@ class MainWindow:
                     "STM32_Timestamp": frame.stm32_timestamp,
                     "Pixhawk_Timestamp": frame.pixhawk_timestamp,
                     "Barometer Temp": frame.baro_t,
-                    "Barometer Pressure": frame.baro_p
+                    "Barometer Pressure": frame.baro_p,
+                    "Airspeed_1": frame.airspeed_1,
+                    "Airspeed Temp_1": frame.airspeed_temp_1,
+                    "Differential Pressure_1": frame.raw_press_diff_1,
+                    "Airspeed_2": frame.airspeed_2,
+                    "Airspeed Temp_2": frame.airspeed_temp_2,
+                    "Differential Pressure_2": frame.raw_press_diff_2,
+                    "lat": frame.lat,
+                    "lon": frame.lon,
+                    "alt": frame.alt,
+                    "vx": frame.vx,
+                    "vy": frame.vy,
+                    "vz": frame.vz, 
+                    "hdg": frame.hdg
                 }
                 
                 # Update history for all plot variables
@@ -668,8 +768,24 @@ class MainWindow:
                 dpg.set_value("thrust6_text",     f"Thrust 6: {frame.thrust6:.2f}")
                 dpg.set_value("baro_t_text", f"Baro Temp: {frame.baro_t:.2f} C")
                 dpg.set_value("baro_p_text", f"Baro Pressure: {frame.baro_p:.2f} hPa")
+                dpg.set_value("Airspeed_1", f"Airspeed_1: {frame.airspeed_1:.2f} m/s")
+                dpg.set_value("Airspeed Temp_1",f"Airspeed Temperature_1: {frame.airspeed_temp_1:.2f} C")
+                dpg.set_value("Differential Pressure_1", f"Differential Pressure_1: {frame.raw_press_diff_1:.2f} hPa")
+                dpg.set_value("Airspeed_2", f"Airspeed_2: {frame.airspeed_2:.2f} m/s")
+                dpg.set_value("Airspeed Temp_2",f"Airspeed Temperature_2: {frame.airspeed_temp_2:.2f} C")
+                dpg.set_value("Differential Pressure_2", f"Differential Pressure_2: {frame.raw_press_diff_2:.2f} hPa")
+                dpg.set_value("lat", f"Latitude: {frame.lat:.5f} degE7")
+                dpg.set_value("lon", f"Longitude: {frame.lon:.5f} degE7")
+                dpg.set_value("alt", f"Altitude: {frame.alt:.2f} mm")
+                dpg.set_value("alt_h", f"Relative Altitude: {frame.alt_h:.2f} mm")
+                dpg.set_value("vx", f"Vx: {frame.vx:.2f} cm/s")
+                dpg.set_value("vy", f"Vy: {frame.vy:.2f} cm/s")
+                dpg.set_value("vz", f"Vz: {frame.vz:.2f} cm/s")
+                dpg.set_value("hdg", f"Heading: {frame.hdg:.2f} cdeg")
+            
+
                 
-                pct = int((self.coord._pwm_cached - 1000) / 10)
+                pct = ((self.coord._pwm_cached - 1000) / 10)
                 dpg.set_value("throttle_text",    f"Throttle: {pct}%")
             
             # Update arm status button based on coordinator's armed state
